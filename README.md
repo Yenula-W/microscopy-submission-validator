@@ -75,11 +75,15 @@ file, and the BIA file-list check expects it to be listed. Sidecar metadata file
 The Markdown report has these sections:
 
 1. Overall status and counts.
-2. **Fix list**: the failures first, then the warnings, each with example offending files.
+2. **Fix list**: failures under *Required*, then warnings under *Nice to have*, each with example offending files.
 3. A table of all rules with links to their sources.
 4. The image metadata that was read: XYZCT, dtype, and pixel size in µm.
 
 The JSON report has the same content, plus `images[]` with the full per-file details.
+
+## Ran it? Please say so
+
+If you ran it on a dataset, fill in the short [run report](https://github.com/Yenula-W/microscopy-submission-validator/issues/new?template=i-ran-it.yml): who you are, what you checked, and whether the findings were right. Wrong findings are as useful as correct ones. Groups are listed here only if they say yes on the form.
 
 ## Evaluation
 
@@ -108,7 +112,7 @@ The JSON report has the same content, plus `images[]` with the full per-file det
 pip install -e '.[dev]' && pytest
 ```
 
-There are 90 tests (one is skipped unless the `[vendor]` extra is installed, and one only when it is not), including messy-input robustness tests and regression tests for every rule fixed during the held-out evaluation. They build tiny synthetic OME-TIFFs and NGFF v0.4 OME-Zarrs (directory and zipped). They cover good and bad versions of each check type: missing or placeholder metadata, file-list header, format, missing and orphan files, case mismatch, bad characters, inconsistent channels and pixel sizes, plain TIFF, corrupt TIFF, unzipped zarr, annotation `source_image`, IDR hints, assay and channel mismatches, the CLI exit codes, and report output.
+There are 93 tests (one is skipped unless the `[vendor]` extra is installed, and one only when it is not), including messy-input robustness tests and regression tests for every rule fixed during the held-out evaluation. They build tiny synthetic OME-TIFFs and NGFF v0.4 OME-Zarrs (directory and zipped). They cover good and bad versions of each check type: missing or placeholder metadata, file-list header, format, missing and orphan files, case mismatch, bad characters, inconsistent channels and pixel sizes, plain TIFF, corrupt TIFF, unzipped zarr, annotation `source_image`, IDR hints, assay and channel mismatches, the CLI exit codes, and report output.
 
 ## Design
 

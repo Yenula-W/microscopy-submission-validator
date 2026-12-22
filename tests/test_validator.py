@@ -191,6 +191,35 @@ def test_annotation_file_list_needs_source_image(bia_dataset):
     assert run(bia_dataset, "bia")["BIA-FL-005"].status == "pass"
 
 
+def _annotation_csvs(root, body):
+    (root / "results").mkdir()
+    (root / "results" / "counts.csv").write_text(body, encoding="utf-8")
+    (root / "annotation_file_list.tsv").write_text("Files\ttype\nresults/counts.csv\ttable\n", encoding="utf-8")
+    return run(root, "bia")["BIA-FL-005"]
+
+
+def test_missing_source_image_points_to_column_inside_csv(bia_dataset):
+    """S-BIAD4439: every CSV row names its image; only the file list lacked source_image."""
+    res = _annotation_csvs(bia_dataset, "image,cells\nimg_01,4\nimg_01.ome.tif,7\n")
+    assert res.status == "fail"  # BIA still requires the column
+    assert "counts.csv, column 'image'" in res.messages[0], res.messages
+
+
+def test_missing_source_image_does_not_claim_a_link_that_is_not_there(bia_dataset):
+    res = _annotation_csvs(bia_dataset, "image,cells\nimg_01,4\nother_scan,7\n")
+    assert res.status == "fail" and "already exists" not in res.messages[0], res.messages
+
+
+def test_report_separates_required_from_nice_to_have(bia_dataset, capsys):
+    (bia_dataset / "file_list.tsv").unlink()
+    (bia_dataset / "scan.nd2").write_bytes(b"\0" * 64)
+    main([str(bia_dataset), "-t", "bia"])
+    md = capsys.readouterr().out
+    required, optional = md.split("### Required")[1].split("## All rules")[0].split("### Nice to have")
+    assert "[FAIL]" in required and "[WARN]" not in required
+    assert "no conversion needed" in optional and "[FAIL]" not in optional
+
+
 # ------------------------------------------------------------- IDR
 
 

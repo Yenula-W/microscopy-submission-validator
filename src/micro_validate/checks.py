@@ -7,7 +7,7 @@ from collections import defaultdict
 from pathlib import PurePosixPath
 from typing import Any, Iterator
 
-from .dataset import Dataset
+from .dataset import Dataset, Table, read_table
 from .engine import Issue, SkipCheck, check
 from .imageinfo import IMAGE_FORMATS, classify
 
@@ -360,6 +360,37 @@ def _norm_col(name: str) -> str:
     return re.sub(r"[\s_-]+", "_", name.strip().lower())
 
 
+def _image_stem(name: str) -> str:
+    return re.sub(r"(\.ome)?\.[^.]+$", "", name)
+
+
+def _images_named_inside(ds: Dataset, t: Table) -> str:
+    """Say which listed CSV/TSV annotation files already name their images in a column (S-BIAD4439)."""
+    names = set()
+    for f in ds.image_files:
+        base = PurePosixPath(f).name.casefold()
+        names |= {f.casefold(), base}
+        if not _image_stem(base).isdigit():  # '1.tif' would match any column of counts
+            names.add(_image_stem(base))
+    present = set(ds.data_files)
+    # shortcut: first 20 tables up to 20 MB each, raise if a real annotation set is larger
+    tables = [f for f in t.column(t.header[0]) if f in present and f.lower().endswith((".csv", ".tsv"))
+              and (ds.root / f).stat().st_size <= 20_000_000][:20] if t.header else []
+    found = []
+    for f in tables:
+        table = read_table(ds.root / f, ds.root, sniff=True)
+        for h in table.header:
+            values = {v.strip().replace("\\", "/").casefold() for v in table.column(h) if v.strip()}
+            if values and all(v in names or PurePosixPath(v).name in names for v in values):
+                found.append((f, h, len(values)))
+                break
+    if not found:
+        return ""
+    f, h, n = found[0]
+    return (f". The link to the images already exists inside {len(found)} of {len(tables)} annotation tables read "
+            f"(e.g. {f}, column {h!r}, names {n} image(s)): copy it into the file list")
+
+
 @check("annotation_source_image")
 def annotation_source_image(ds: Dataset, params: dict[str, Any]) -> list[Issue]:
     want = params.get("column", "source_image")
@@ -371,7 +402,7 @@ def annotation_source_image(ds: Dataset, params: dict[str, Any]) -> list[Issue]:
     for t in ann:
         col = next((h for h in t.header if _norm_col(h) == _norm_col(want)), None)
         if col is None:
-            issues.append(Issue("problem", f"{t.path}: missing required column {want!r}"))
+            issues.append(Issue("problem", f"{t.path}: missing required column {want!r}{_images_named_inside(ds, t)}"))
             continue
         for v in t.column(col):
             # S-BIAD3632 points into a container: 'PLA4_realigned.zarr.zip/images/B05067G5_HE_regist'

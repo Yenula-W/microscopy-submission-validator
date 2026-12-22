@@ -18,6 +18,9 @@ sources:
   submit:
     title: Submitting data to the BioImage Archive
     url: https://www.ebi.ac.uk/bioimage-archive/submit
+  faq:
+    title: BioImage Archive FAQ (accepted formats)
+    url: https://www.ebi.ac.uk/bioimage-archive/help-faq
   annotations:
     title: Submitting Annotations to the BioImage Archive
     url: https://www.ebi.ac.uk/bioimage-archive/submit-annotations
@@ -209,11 +212,11 @@ rules:
       levels: {ome-tiff: pass, ome-zarr-zip: pass, ome-zarr: warn, tiff: pass, ome-xml: warn, mrc: pass, vendor: warn, raster: warn}
       messages:
         ome-zarr: "OME-Zarr must be zipped and uploaded as .ome.zarr.zip"
-        vendor: "accepted, but convert to OME-TIFF/OME-Zarr (e.g. bioformats2raw, BatchConvert) for reuse and BIA viewers"
+        vendor: "accepted as is, no conversion needed; BIA prefers open formats and formats Bio-Formats can read"
         raster: "PNG/JPEG hold no microscopy metadata; fine for masks and figures, but submit raw acquisitions in their original or OME format"
         ome-xml: "OME-XML with embedded pixels is read by Bio-Formats, but convert to OME-TIFF/OME-Zarr for BIA viewers"
-    fix: Zip OME-Zarr folders (.ome.zarr.zip); prefer open OME formats over vendor files.
-    sources: [file-list, submit]
+    fix: Zip OME-Zarr folders (.ome.zarr.zip). Vendor files can stay in their original format.
+    sources: [file-list, submit, faq]
   - id: BIA-IMG-001
     title: Image files readable
     check: images_readable

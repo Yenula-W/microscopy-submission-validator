@@ -70,7 +70,12 @@ def to_markdown(report: dict[str, Any]) -> str:
 
     if report["fixes"]:
         out += ["## Fix list", ""]
+        section = ""
         for n, f in enumerate(report["fixes"], 1):
+            heading = "### Required" if f["status"] == "fail" else "### Nice to have (will not block a submission)"
+            if heading != section:
+                out += [heading, ""] if not section else ["", heading, ""]
+                section = heading
             out.append(f"{n}. **[{LABEL[f['status']]}] {f['rule_id']} {f['title']}** — {f['fix']}")
             for ex in f["examples"]:
                 out.append(f"   - {ex}")

@@ -1,0 +1,40 @@
+name: I ran it
+description: Tell us you ran micro-validate on a dataset. Takes about two minutes.
+title: "Run report: "
+body:
+  - type: markdown
+    attributes:
+      value: This issue is public. Leave out unpublished details, sample names and local file paths.
+  - type: input
+    id: who
+    attributes:
+      label: Lab, facility or group
+      placeholder: Imaging core, University of X
+    validations:
+      required: true
+  - type: dropdown
+    id: target
+    attributes:
+      label: Which check did you run?
+      options: [bia, idr, rembi]
+    validations:
+      required: true
+  - type: input
+    id: dataset
+    attributes:
+      label: Dataset
+      description: Accession if it is public, otherwise a rough description (format, number of images).
+  - type: textarea
+    id: result
+    attributes:
+      label: What did it find, and was it right?
+      description: Wrong or unclear findings are the most useful thing you can report.
+    validations:
+      required: true
+  - type: dropdown
+    id: listing
+    attributes:
+      label: May the README list your group as having run it?
+      options: ["No", "Yes"]
+    validations:
+      required: true
